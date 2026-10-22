@@ -13,7 +13,8 @@ workflows:
           npm install
       - name: Build Web App
         script: |
-          npm run build
+          # Agar index.html kisi specific folder mein hai to root standard update
+          npx vite build
       - name: Capacitor Sync Android
         script: |
           npx cap sync android
