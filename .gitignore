@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Generated web build
+dist/
+
+# IDE files
+.idea/
+**/.idea/
+.vscode/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Android generated files
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/capacitor-cordova-android-plugins/
+
+# Generated Capacitor web assets
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+
+# Signing credentials
+*.jks
+*.keystore
+key.properties

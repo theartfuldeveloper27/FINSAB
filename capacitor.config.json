@@ -1,0 +1,2 @@
+{"appId":"finsab.com","appName":"FinSab","webDir":"dist",
+"plugins":{"FirebaseAuthentication":{"skipNativeAuth":true,"providers":["google.com","apple.com","phone"]}}}
