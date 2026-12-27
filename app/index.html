@@ -451,7 +451,7 @@ html.ios nav button.on{color:var(--pr)!important}
 html.ios nav button.on span{transform:translateY(-1px) scale(1.08)}
 html.ios .fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 html.ios body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
-</style>  <script type="module" crossorigin src="./assets/index-n194EOKI.js"></script>
+</style>  <script type="module" crossorigin src="./assets/index-n194EOKI.js?v=ios3"></script>
 </head><body>
 <header>
  <div class="tp"><b id="hi" style="font-size:18px;display:flex;align-items:center;gap:8px"><img src="logo.png" alt="FinSab logo" width="30" height="30" style="border-radius:9px"><span id="hitx">FinSab</span></b><span class="tpacts"><span class="havwrap"><span id="hav" class="hav" style="display:none" onclick="go('me')" title="Account"></span><i id="sy" class="sy" title="Sync status"></i></span><button class="thbtn" onclick="th()" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button></span></div>
@@ -794,7 +794,7 @@ function ob(){const P=S.pf;if(!OB){const dial=P&&REG[P.r]?REG[P.r][4]:'+91';let 
 if(pn.startsWith(dial))pn=pn.slice(dial.length);
 OB={n:P?P.name:'',r:P?P.r:0,l:P?P.lang:'English',s:P?(S.user?5:2):0,c:dial,pn,em:(S.user&&S.user.email)||'',pw:'',cur:P?P.code:'',photo:P?P.photo||'':''}}
 const o=$('#ob');o.classList.remove('out');o.innerHTML=obs[OB.s]();o.scrollTop=0;o.style.display='block'}
-const erm=e=>{if(window.Cloud&&typeof Cloud.err==='function')return Cloud.err(e);const m=(e&&(e.code||e.message)||'')+'';if(/cancel|closed/i.test(m))return'Sign-in cancelled';if(/invalid-email/i.test(m))return'Enter a valid email address';if(/wrong-password|invalid-credential|user-not-found/i.test(m))return'Wrong email or password';if(/email-already-in-use/i.test(m))return'This email is already registered – try Sign in';if(/weak-password/i.test(m))return'Password must be at least 6 characters';if(/too-many-requests/i.test(m))return'Too many attempts. Please wait a moment';if(/network|unavailable/i.test(m))return'Network error. Check your connection';return'Sign-in failed. Check internet and try again.'};
+const erm=e=>{if(window.Cloud&&typeof Cloud.err==='function'){const m=Cloud.err(e);const c=e&&e.code?String(e.code):'';return c&&m.indexOf(c)<0?m+' ('+c+')':m}const m=(e&&(e.code||e.message)||'')+'';if(/cancel|closed/i.test(m))return'Sign-in cancelled';if(/invalid-email/i.test(m))return'Enter a valid email address';if(/wrong-password|invalid-credential|user-not-found/i.test(m))return'Wrong email or password';if(/email-already-in-use/i.test(m))return'This email is already registered – try Sign in';if(/weak-password/i.test(m))return'Password must be at least 6 characters';if(/too-many-requests/i.test(m))return'Too many attempts. Please wait a moment';if(/network|unavailable/i.test(m))return'Network error. Check your connection';return'Sign-in failed. Check internet and try again.'};
 function ferr(id,msg){const e=document.getElementById('e-'+id);if(e){e.textContent=msg||'';e.style.display=msg?'block':'none'}return !msg}
 function keepEdit(){const g=id=>{const e=document.getElementById(id);return e?e.value:''};
 OB.n=g('cn')||OB.n;OB.c=g('cdial')||OB.c;OB.pn=g('cphone').replace(/\D/g,'')||OB.pn;OB.em=g('cem')||OB.em}
@@ -899,11 +899,41 @@ OB.em=em;OB.b=1;const btn=$('#fpbtn')||document.querySelector('#ob .bt');setBusy
 try{await Cloud.emailReset(em);OB.b=0;clearBusy();OB.fpSent=true;ob();toast('Reset link sent — check your inbox (and Spam/Junk)')}
 catch(e){OB.b=0;clearBusy(btn,resend?'Resend email':'Send reset link');toast(erm(e))}}
 
+/* Google Identity Services in-page flow for web/iOS: stays inside the
+   installed PWA instead of a top-level redirect to google.com (which lands
+   in Safari storage, not the home-screen app). Falls back to the Firebase
+   redirect/popup flow (Cloud.google) if GIS cannot display. Android native
+   is untouched: Capacitor native keeps using Cloud.google() directly. */
+const GIS_CLIENT_ID='849092495464-o6rpt08pje1jhpa3r5jc9u6lh1uvkm81.apps.googleusercontent.com';
+function gisLoad(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.id)return res();
+const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+sc.onload=()=>res();sc.onerror=()=>rej(new Error('Google sign-in could not load (gis/script-load-failed)'));
+document.head.appendChild(sc);setTimeout(()=>rej(new Error('Google sign-in timed out loading (gis/script-timeout)')),8000)})}
+async function gisGoogle(){await gisLoad();
+return new Promise((res,rej)=>{let done=false;
+const fail=m=>{if(!done){done=true;rej(new Error(m))}};
+try{google.accounts.id.initialize({client_id:GIS_CLIENT_ID,auto_select:false,cancel_on_tap_outside:true,
+callback:async r=>{if(done)return;done=true;
+try{if(!r||!r.credential)throw new Error('Google sign-in returned no credential (gis/no-credential)');
+res(await Cloud.googleIdToken(r.credential))}catch(e){rej(e)}}});
+google.accounts.id.prompt(n=>{try{
+if(n.isNotDisplayed&&n.isNotDisplayed())fail('gis/not-displayed:'+(n.getNotDisplayedReason?n.getNotDisplayedReason():''));
+else if(n.isSkippedMoment&&n.isSkippedMoment())fail('gis/skipped:'+(n.getSkippedReason?n.getSkippedReason():''));
+else if(n.isDismissedMoment&&n.isDismissedMoment()&&!(n.getDismissedReason&&n.getDismissedReason()==='credential_returned'))
+fail('Sign-in cancelled (gis/dismissed)')}catch(e){}});
+setTimeout(()=>fail('gis/prompt-timeout'),90000);
+}catch(e){fail('Google sign-in failed to start ('+((e&&e.message)||e)+')')}})}
 async function googleAuth(){if(OB.b)return;OB.b=1;
 const btn=document.querySelector('#ob .gbtn');
 document.querySelectorAll('#ob button').forEach(b=>b.disabled=true);
 setBusy(btn,'Opening Google…');
-try{const u=await Cloud.google();if(u&&u.pendingRedirect)return;await fin(u)}
+try{let u=null;const native=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+if(!native&&window.Cloud&&typeof Cloud.googleIdToken==='function'){
+try{u=await gisGoogle()}catch(ge){const gm=String((ge&&ge.message)||ge);
+if(/cancelled|dismissed/i.test(gm))throw ge;
+try{console.warn('[FinSab] GIS unavailable, falling back to redirect:',gm)}catch(_){}u=null}}
+if(!u){u=await Cloud.google();if(u&&u.pendingRedirect)return}
+await fin(u)}
 catch(e){OB.b=0;clearBusy(btn);if(btn)btn.innerHTML=GI+'<span>Continue with Google</span>';
 document.querySelectorAll('#ob button').forEach(b=>b.disabled=false);toast(erm(e))}}
 async function au(m){toast('Use Google or Email to sign in')}
