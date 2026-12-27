@@ -422,6 +422,35 @@ nav{transform:translateX(-50%) translateZ(0);will-change:transform;contain:layou
 .trend i.neg{background:linear-gradient(180deg,#ff8a5c,var(--exp))}
 .trend small{font-size:10px;color:var(--mu)}
 .splitrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}
+
+/* iOS 26 liquid-glass tab bar (WhatsApp/Instagram style) - iOS only, Android untouched */
+html.ios nav{left:50%!important;right:auto!important;transform:translateX(-50%) translateZ(0)!important;
+ bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;width:min(calc(100vw - 24px),520px)!important;
+ border-radius:999px!important;padding:6px!important;border:1px solid rgba(255,255,255,.65)!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.42) 42%,rgba(255,255,255,.55))!important;
+ -webkit-backdrop-filter:blur(26px) saturate(210%) brightness(1.06)!important;backdrop-filter:blur(26px) saturate(210%) brightness(1.06)!important;
+ box-shadow:0 14px 38px rgba(20,22,60,.22),0 3px 10px rgba(20,22,60,.12),inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.45),inset -1px 0 0 rgba(255,255,255,.30)!important}
+html.ios nav::before{content:"";position:absolute;inset:1px 10px auto 10px;height:46%;border-radius:999px;pointer-events:none;
+ background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));z-index:0}
+html[data-theme="dark"].ios nav,html.ios[data-theme="dark"] nav{border-color:rgba(255,255,255,.28)!important;
+ background:linear-gradient(180deg,rgba(58,60,82,.62),rgba(32,34,52,.48) 42%,rgba(44,46,68,.58))!important;
+ box-shadow:0 16px 42px rgba(0,0,0,.5),0 3px 10px rgba(0,0,0,.35),inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.14),inset 1px 0 0 rgba(255,255,255,.20),inset -1px 0 0 rgba(255,255,255,.12)!important}
+html.ios nav .gl{top:5px!important;bottom:5px!important;border-radius:999px!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(210,208,255,.55) 55%,rgba(190,186,255,.62))!important;
+ border:1px solid rgba(255,255,255,.8);
+ box-shadow:0 5px 16px rgba(88,86,214,.30),inset 0 1.5px 0 rgba(255,255,255,1),inset 0 -6px 12px rgba(88,86,214,.18)!important;
+ transition:left .55s cubic-bezier(.3,1.35,.35,1),width .55s cubic-bezier(.3,1.35,.35,1)!important;animation:none!important}
+html[data-theme="dark"].ios nav .gl,html.ios[data-theme="dark"] nav .gl{
+ background:linear-gradient(180deg,rgba(150,146,255,.55),rgba(98,94,225,.42) 55%,rgba(80,76,205,.5))!important;border-color:rgba(255,255,255,.4)}
+html.ios nav button{position:relative;z-index:1;min-height:54px!important;padding:5px 0 4px!important;border-radius:999px!important;
+ font-size:9.5px!important;font-weight:600;letter-spacing:-.01em;color:var(--mu);transition:color .25s ease,transform .18s cubic-bezier(.3,1.4,.4,1)!important}
+html.ios nav button:active{transform:scale(.92)!important;opacity:1!important}
+html.ios nav button span{display:block;width:auto!important;background:none!important;padding:0!important;margin:0 auto 1px!important;transition:transform .35s cubic-bezier(.3,1.6,.4,1)!important}
+html.ios nav button span svg{width:23px;height:23px}
+html.ios nav button.on{color:var(--pr)!important}
+html.ios nav button.on span{transform:translateY(-1px) scale(1.08)}
+html.ios .fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+html.ios body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 </style>  <script type="module" crossorigin src="./assets/index-n194EOKI.js"></script>
 </head><body>
 <header>
